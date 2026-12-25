@@ -308,34 +308,24 @@ def apply_prose_edits(text):
     for f in FILLER_PHRASES:
         text = text.replace(f, "")
 
-    # 结尾客套：按整句/整行从末尾剥，绝不留下半截“最后”
-    tail_clause = re.compile(
-        r"(?:希望[^。！？\n]{0,20}(?:帮助|有用)|如果[^。！？\n]{0,15}(?:问题|疑问)|"
-        r"欢迎[^。！？\n]{0,10}(?:问我|联系)|随时[^。！？\n]{0,6}(?:问我|联系)|还有[^。！？\n]{0,6}吗|有什么想聊的)[^。！？\n]{0,12}"
+    # 结尾客套：只删客套关键词本身到句尾的部分，绝不吃掉它前面的正话
+    tail_kw = re.compile(
+        r"[，,、；;：:\s]*(?:希望[^。！？\n]{0,20}(?:帮助|有用)|如果[^。！？\n]{0,15}(?:问题|疑问)|"
+        r"欢迎[^。！？\n]{0,10}(?:问我|联系)|随时[^。！？\n]{0,6}(?:问我|联系)|还有[^。！？\n]{0,6}吗|有什么想聊的)[^。！？\n]{0,12}[。！!！]?\s*$"
     )
-    for _ in range(8):
-        stripped = text.rstrip(" \t\n。！!！，,；;")
-        # 取最后一个句号/换行之后的片段判断是不是纯客套
-        m_split = list(re.finditer(r"[。！？\n]", stripped))
-        last_seg_start = m_split[-1].end() if m_split else 0
-        last_seg = stripped[last_seg_start:]
-        # 最后一句很短且含客套词，整句剥掉
-        if len(last_seg) <= 32 and tail_clause.search(last_seg):
-            base = stripped[:last_seg_start].rstrip(" \t\n")
-            text = base + ("。",) [0] if base and not base.endswith(("。", "！", "？")) else base
-            continue
-        # 尾段末尾在逗号后跟着半截客套（如 “，最后” 或 “，希望对你有帮助”）
-        m_comma = list(re.finditer(r"[，,]", stripped))
-        if m_comma:
-            after_c = stripped[m_comma[-1].end():]
-            if len(after_c) <= 20 and (tail_clause.search(after_c) or re.fullmatch(r"(?:最后|首先|其次|总之)?", after_c.strip())):
-                base = stripped[:m_comma[-1].start()].rstrip(" \t\n，,；;")
-                if base and not base.endswith(("。", "！", "？")):
-                    base += "。"
-                text = base
-                continue
-        text = stripped + ("。",) [0] if stripped and not stripped.endswith(("。", "！", "？")) and not stripped.startswith("\x00") else stripped
-        break
+    orig_nonempty = bool(text.strip())
+    for _ in range(6):
+        nt = tail_kw.sub("", text)
+        nt = nt.rstrip()
+        if nt == text.rstrip():
+            break
+        text = nt
+    # 清理剥完客套后剩下的半截连接词（如末尾“，最后”“，总之”）
+    text = re.sub(r"[，,、\s]+(?:最后|总之|首先|其次)?\s*$", "", text)
+    if text and not text.endswith(("。", "！", "？", "\x00")):
+        text += "。"
+    if orig_nonempty and not text.strip():
+        text = "（这句原本几乎全是客套话，没有实质内容可保留。）"
 
     text = text.replace("✅", "").replace("❌", "").replace("⚠️", "注意：")
 
@@ -397,6 +387,8 @@ def process_draft(draft, second=False):
     edited = apply_prose_edits(shaped)
     issues = find_issues(edited, second=second)
     final_text = restore(edited, store).strip()
+    if draft.strip() and not final_text:
+        final_text = draft.strip()
 
     ok = True if second else (len(issues) == 0)
     out = {
