@@ -461,6 +461,7 @@ def find_issues(cleaned_prose, mode="normal"):
 
 
 def extract_numbers(s):
+    s = re.sub(r"\x00P\d+\x00", "", s)  # 去掉 protect 占位符，避免把编号误当数字
     # 去掉行首列表序号和标题序号，避免把自动重排编号当丢失事实
     s = re.sub(r"(?m)^\s*\d+[.、]\s+", "", s)
     s = re.sub(r"(?m)^\s*#{1,6}\s*\d+\s*[.、]?\s*", "", s)
