@@ -600,7 +600,7 @@ def find_issues(protected_text, mode="qa", max_chars=None, recent_lens=None, use
         if cleaned_prose.count("！") + cleaned_prose.count("!") >= 3:
             issues.append("感叹号太多了，像打了鸡血：最多留 1 个，语气放平一点")
         if "～" in cleaned_prose or "~" in cleaned_prose:
-            issues.append("有波浪号‘～’，显得嗲腻：删掉换正常句号或逗号")
+            issues.append("有波浪号‘～’，显得嗲腻：删掉换成正常句号或逗号")
         if re.search(r"[呀啦呢嘛][^。！？\n]{0,10}[呀啦呢嘛][^。！？\n]{0,10}[呀啦呢嘛]", cleaned_prose) or re.search(r"呜呜|嘤嘤|QAQ|qaq", cleaned_prose):
             issues.append("语气词叠太多或‘呜呜/嘤嘤’卖萌过头，删掉多余的，只留最自然的一个")
         if eff in ("qa", "chat") and not pol["explicit_steps"]:
