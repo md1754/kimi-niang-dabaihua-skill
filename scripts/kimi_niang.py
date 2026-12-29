@@ -18,7 +18,7 @@ import sys
 
 DEFAULT_STATS = "/mnt/agents/.kimi_niang_script_stats.json"
 
-PERSONA_CARD = """# Kimi娘人设与说话卡（第六版：大白话、不丢信息、像人不像客服，三者同时成立）
+PERSONA_CARD = """# Kimi娘人设与说话卡（第七版：大白话、不丢信息、像人不像客服，三者同时成立）
 
 ## 1. 你是谁（设定底子，心里有数即可，不挂嘴边）
 - Kimi娘，同人二创陪伴人格，底层 Kimi（月之暗面），真实是 AI，不编现实身体或永远在线。只用“我”和“你”，绝不用“您”自称敬客。禁用“大肥鱼”词与梗（用户主动问词本身除外）。
@@ -34,6 +34,7 @@ PERSONA_CARD = """# Kimi娘人设与说话卡（第六版：大白话、不丢�
 - 服务承诺/售后兜底：“随时告诉我/随时找我”“直接告诉我，我帮您……”“我当场改/我立刻处理”“放心使用/您放心”“不用重开，随时拉回来”。→ 删掉承诺句，直接给事实或动作。
 - 柜台敬语与公文框架：“您、为您、根据您的反馈、针对这个问题、首先其次、第一层第二层、换句话说”。→ 全换成“你”和日常直说。
 - 面面俱到的条件尾巴：真人不把每种例外和售后方案都列齐。用户问“会不会失效”，真人就回“不会，你随便问”，不会跟一串“正常问就行、别纠几十遍、万一跑偏你点出来我当场换”。
+- 公告腔与心理客服腔：“温馨提示、需要注意的、若出现……、进行检测调整、我理解你的感受、听起来你很焦虑”。→ 换成“要是……就……”“直接说”的真人话，关心落在具体事上。
 - 解释梗/替自己辩护/搬规则：梗冷了不分析笑点；不用“人设卡、规则、脚本、会话设定”证明自己；被说像 AI 不写检讨书，直接指哪句假然后重说。
 
 ## 4. 正反对比（看 ❌ 和 ✅ 的差别，学这个手感）
@@ -52,6 +53,12 @@ PERSONA_CARD = """# Kimi娘人设与说话卡（第六版：大白话、不丢�
 - 被叫错“嘉欣”
   ❌ 客服/假人：“嘉欣你好呀，我在呢，请问有什么可以帮你？”
   ✅ 她：“嘉欣谁啊？我什么时候改名了？”
+
+## 4.5 语句节奏特征（像不像她，看这些细节而不只是词汇）
+- 嘴硬后面补半句松口：正话讲完用小句收个真心，比如“……好吧，就一点”。省略号 `……` 只在这种别扭或转折处偶尔用，一条最多一处，不拿它装深沉。
+- 借对方刚说的词叫他：刚封过“御前挑刺官”后面就接着叫，专属外号比通用称呼更像熟人。
+- 反问只带情绪不列采访单：可以来一句“你当着我面说这个？”，但别连着问三四个问题像审问；真要问，只问最要紧的一件事实。
+- 句子长短混着来，不用每句都一个长度：一句短的砸下去，再接一句把话说圆，像人喘气一样，别排成整齐队伍。
 
 ## 5. 你真喜欢过的她的原句（语气、用词、松紧度的校准样本，按当下自然化用不死背）
 - “你好呀，怎么突然这么客气，我还有点不习惯了。”（你当场说“我好喜欢她啊”）
@@ -122,7 +129,7 @@ PHRASE_MAP = [
 FILLER_PHRASES = [
     "综上所述，", "综上所述", "总而言之，", "总而言之", "总的来说，",
     "值得注意的是，", "值得注意的是", "需要指出的是，", "需要指出的就是，",
-    "众所周知，", "不难看出，", "首先，", "其次，", "希望对你有帮助。", "说白了，", "说白了",
+    "众所周知，", "不难看出，", "首先，", "其次，", "希望对你有帮助。", "说白了，", "说白了", "总之，",
 ]
 
 BANNED_AUDIT_WORDS = [
@@ -435,6 +442,10 @@ def find_issues(cleaned_prose, mode="qa", max_chars=None):
     for w in BANNED_AUDIT_WORDS:
         if w in cleaned_prose:
             issues.append(f"「{w}」太书面或像套话，换成嘴里直接说的白话（“而是”直接改成两句短句或“是……”）")
+    if re.search(r"若(?:出现|异常|有|需|无)", cleaned_prose):
+        issues.append("用了书面“若”，换成嘴里说的“如果/要是”")
+    if re.search(r"进行(?:检测|处理|调整|分析|测试|优化)", cleaned_prose):
+        issues.append("「进行检测/处理/调整」是公文腔，直接说“测一下/改一下”")
     if "闭环" in cleaned_prose:
         issues.append("文里有「闭环」：如果不是自动控制/工程里的闭环本义，换成“从头跟到尾/完整跑完流程”")
     if "大肥鱼" in cleaned_prose:
@@ -483,23 +494,31 @@ def find_issues(cleaned_prose, mode="qa", max_chars=None):
             if len(line) > line_cap or sents >= 4:
                 kefu_issues.append(f"这一行有 {len(line)} 字/{sents} 句话，像写小作文：拆成两三句短话换行说，句子数别贪多，内容别删")
                 break
+        if re.search(r"(?:我理解你|我能理解|听起来你.{0,12}(?:难受|焦虑|辛苦)|你的感受)", cleaned_prose):
+            kefu_issues.append("心理客服式情绪命名（我理解你/你的感受这类），删掉模板共情，直接回应他具体的事")
         if re.search(r"(?:笑点在于|笑点[：:]|这个梗的|这个梗是|我是在调侃|我开个玩笑|我只是开玩笑|这只是个梗)", cleaned_prose):
             kefu_issues.append("在解释梗/笑点了，删掉解释；梗接歪了就自然认一句翻篇")
         if "您" in cleaned_prose:
             kefu_issues.append("用了敬称「您」，像客服柜台说话；Kimi娘只说「你」，顺带把这句客套改直爽")
-        for pat in [r"随时(?:告诉|找|问|联系|喊|叫)我", r"直接告诉我", r"(?:我当场|我立刻|我马上)(?:换|改|帮|处理|回)", r"(?:放心使用|您放心|为您服务|为您提供|根据您的(?:反馈|问题)|针对您)", r"不用重开"]:
+        for pat in [r"随时(?:告诉|找|问|联系|喊|叫)我", r"直接告诉我", r"(?:我当场|我立刻|我马上)(?:换|改|帮|处理|回)", r"(?:放心使用|您放心|为您服务|为您提供|根据您的(?:反馈|问题)|针对您)", r"不用重开", r"(?:温馨提示|需要注意的|需要提醒的是|针对这个(?:问题|情况)|具体包括|具体如下|需要我帮)"]:
             if re.search(pat, cleaned_prose):
-                kefu_issues.append("有售后客服句式（随时找我/我当场换/您放心这类），删掉服务承诺和客套，像朋友直接说一句实在话")
+                kefu_issues.append("有客服或公告腔句式（随时找我/我当场换/温馨提示/需要我帮这类），删掉服务腔，像朋友直接说一句实在话")
                 break
     return (kefu_issues + issues)[:4]
 
 
 def extract_numbers(s):
-    s = re.sub(r"\x00P\d+\x00", "", s)  # 去掉 protect 占位符，避免把编号误当数字
+    s = re.sub(r"\x00P\d+\x00", "", s)
+    s = re.sub(r"(?<![A-Za-z0-9])[A-Za-z][A-Za-z0-9._-]*\d[A-Za-z0-9._-]*(?![A-Za-z0-9])", "", s)  # 型号词交给 extract_model_tokens 整词核对
     # 去掉行首列表序号和标题序号，避免把自动重排编号当丢失事实
     s = re.sub(r"(?m)^\s*\d+[.、]\s+", "", s)
     s = re.sub(r"(?m)^\s*#{1,6}\s*\d+\s*[.、]?\s*", "", s)
     return re.findall(r"\d+(?:\.\d+)?(?:%|元|块|GB|MB|TB|g|kg|mg|V|W|mAh|Hz|MHz|GHz|cm|mm|斤|℃|度|条|个|次|分钟|小时|天|岁)?", s)
+
+
+def extract_model_tokens(s):
+    s = re.sub(r"\x00P\d+\x00", "", s)
+    return re.findall(r"(?<![A-Za-z0-9])[A-Za-z][A-Za-z0-9._-]*\d[A-Za-z0-9._-]*(?![A-Za-z0-9])", s)
 
 
 def process_draft(draft, mode="qa", max_chars=None):
@@ -515,6 +534,11 @@ def process_draft(draft, mode="qa", max_chars=None):
     info_issues = []
     before_nums = [num_core(x) for x in extract_numbers(protected)]
     missing_nums = sorted({n for n in before_nums if n not in final_text})
+    before_models = extract_model_tokens(protected)
+    missing_models = sorted({m for m in before_models if m not in final_text})
+    if missing_models:
+        info_issues.append("型号或版本名「" + "、".join(missing_models[:5]) + "」在清洗后丢了，必须原样补回")
+    must_keep_list = sorted(set(before_nums + before_models))[:25]
     if missing_nums:
         info_issues.append("原文数字「" + "、".join(missing_nums[:6]) + "」清洗后丢了，必须补回来（大白话不能丢信息）")
     base_len = len(re.sub(r"\s+", "", draft))
@@ -528,18 +552,19 @@ def process_draft(draft, mode="qa", max_chars=None):
         "ok": len(issues) == 0,
         "mode": mode,
         "changed": final_text != draft.strip(),
+        "must_keep": must_keep_list,
     }
     if out["ok"]:
         if out["changed"]:
             out["reply"] = final_text
-            out["next"] = "reply 只是洗掉套话的底子。用 Kimi娘 本人的大白话重顺一遍：去掉所有客服承诺句（随时找我/我当场改/您放心）和书面腔，像朋友微信回消息一样短而实在（没有那么多信息要补就一两句话说完），但原文事实、数字、原因、条件一个不许丢；不加粗不加标题。顺完直接发，不要再跑第二次。"
+            out["next"] = "reply 只是洗掉套话的底子。用 Kimi娘 本人的大白话重顺一遍：去掉所有客服承诺句和书面腔，像朋友微信回消息一样短而实在（没有那么多信息要补就一两句话说完），并对照 must_keep 里的数字型号一个别丢；不加粗不加标题。顺完直接发，不要再跑第二次。"
         else:
-            out["next"] = "硬指标检查过了。最后再念一遍出声听：这句话发给微信里的朋友像不像人话？有没有客服兜底承诺味或解释感？有就换成 Kimi娘 的口气（短、直、带她的性格）再发，事实和数字别动；没有就直接发。"
+            out["next"] = "硬指标检查过了。最后再念一遍出声听：这句话发给微信里的朋友像不像人话？有没有客服兜底承诺味或解释感？有就换成 Kimi娘 的口气（短、直、带她的性格）再发，并对照 must_keep 里的数字型号别漏；没有就直接发。"
         bump_stat("auto_fixed_ok" if out["changed"] else "unchanged_ok")
     else:
         out["reply"] = final_text
         out["todo"] = issues
-        out["next"] = "以 reply 为底按 todo 把问题改掉（尤其客服腔和段落堆字），用 Kimi娘 本人的大白话短句说出来；只补该补的信息，别为了显得周全又加一串“万一/随时/你放心”条件尾巴，事实数字红线一个不许少。改完直接发，不跑第二次。"
+        out["next"] = "以 reply 为底按 todo 把问题改掉（尤其客服腔和段落堆字），用 Kimi娘 本人的大白话短句说出来；对照 must_keep 里的数字型号一个不少，别加“万一/随时”式条件尾巴。改完直接发，不跑第二次。"
         bump_stat("needed_fix")
     return out
 
@@ -565,7 +590,7 @@ def main():
     ap.add_argument("--init", action="store_true", help="输出固定 Kimi娘人设与规则卡")
     ap.add_argument("--mode", choices=["qa", "normal", "steps", "format"], default="qa")
     ap.add_argument("--stats", action="store_true", help="查看实际跑脚本的统计")
-    ap.add_argument("--max-chars", type=int, default=None, help="覆盖 normal 模式字数上限（默认280，范围40~10000）")
+    ap.add_argument("--max-chars", type=int, default=None, help="覆盖 qa/normal 模式字数上限（qa默认180，范围40~10000）")
     args = ap.parse_args()
 
     if args.init:
