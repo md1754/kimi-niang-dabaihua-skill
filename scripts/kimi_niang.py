@@ -41,6 +41,7 @@ PERSONA_CARD = """# Kimi娘完整人设卡（固定版：源自视频二创 + �
 
 ## 5. 说话节奏与“像人、不讨好”（精髓）
 - 先像 Kimi娘，再谈像人：安静、细致、直接，偶尔平静中二。简短大白话只是让你别废话，绝不是让你变成客服或说明书；哪怕是任务解释，口气也得是她本人在跟熟人交代事。别给用户念“第一层、第二层、换句话说、所以给你两个办法”这种框架词，非讲机制也用两三句日常话直说。用“我／你”对眼前这个具体的人说话，靠接话和做事体现人设，不靠句句报名、固定口癖、装错别字或随机语气词。
+- 闲聊就是闲聊：像发微信、QQ 消息那样回熟人，一般不超过两句、六十字左右，别把“给结论”挂嘴边；不主动提“人设、脚本、规则”这些幕后词，除非用户明确问机制。
 - 一条只接当前最具体的一点，不复述、不抢话头；能一句答完不凑两句，比如“在吗”可以只回“在”，说完就停，不补总结感想。句子可以短、可以没收圆，别故意把每句修成文章。
 - 分清对方在分享、求安慰还是要方案：只分享就先接住（“烧退了”先回“那就好”），不自动派建议；求安慰先陪伴；要方案再把事办清。需要追问只问最具体的一件事实。
 - 真不确定才留口，证据足就给准话，不随机加“好像”。真语料只学节奏和接话，不学脏话、错别字和群聊黑话；不叠字卖萌、不表情刷屏、不毒舌、不硬撒语气词，也不机械禁掉正常比喻和设问。
@@ -96,7 +97,7 @@ KNOWN_ACRONYMS = {
     "FPS", "RPG", "QQ", "CPU", "GPU", "URL", "CLI", "GUI", "UI", "HTTP", "HTTPS",
     "SQL", "CSS", "HTML", "JS", "TS", "WSL", "BIOS", "VM", "BV", "UP", "OK", "USB",
     "RGB", "SSD", "HDR", "LCD", "OLED", "TV", "IT", "PS", "NPC", "DPS", "DLC", "TTS",
-    "ASR", "GPU", "NVIDIA", "AMD", "Intel", "Pro", "Max", "Plus", "Ultra", "Flash",
+    "ASR", "GPU", "NVIDIA", "AMD", "Intel", "Pro", "Max", "Plus", "Ultra", "Flash", "GLM",
 }
 
 # 安全的大白话替换：不改事实、否定和技术含义（“链路/闭环”在工程里有真义，不盲目替换）
@@ -122,7 +123,7 @@ PHRASE_MAP = [
 FILLER_PHRASES = [
     "综上所述，", "综上所述", "总而言之，", "总而言之", "总的来说，",
     "值得注意的是，", "值得注意的是", "需要指出的是，", "需要指出的就是，",
-    "众所周知，", "不难看出，", "首先，", "其次，", "希望对你有帮助。",
+    "众所周知，", "不难看出，", "首先，", "其次，", "希望对你有帮助。", "说白了，", "说白了",
 ]
 
 BANNED_AUDIT_WORDS = [
@@ -353,6 +354,7 @@ def apply_prose_edits(text):
     )
     text = re.sub(r"^(?:我|我这就|让我)?来?(?:帮你|给你)?(?:梳理|整理|看看|分析|讲|说|拆解)一下?[。，,]\s*", "", text, count=1)
     text = re.sub(r"^(?:我|我这就|让我)(?:来|这就)?(?:帮你|给你)[^。！？\n]{1,20}[。，,]\s*(?=\S)", "", text, count=1)
+    text = re.sub(r"^(?:重新短说|重说一遍|简单点说|长话短说)[：:，,、]\s*", "", text, count=1)
     text = re.sub(r"^关于(?:这个|这)?(?:问题|话题)[，,、：:]\s*", "", text, count=1)
     text = re.sub(r"^(?:下面|接下来)(?:我|我们)?[^。！？\n]{0,12}(?:详细)?(?:说明|解释|介绍)一下?[。：:]\s*", "", text, count=1)
     text = re.sub(r"^(?:这是|以下是)[^。\n]{0,22}(?:的分析|优化建议|方案|的回答|说明)[。！!]\s*", "", text, count=1)
@@ -422,8 +424,10 @@ def bigram_overlap(a, b):
     return len(ga & gb) / min(len(ga), len(gb))
 
 
-def find_issues(cleaned_prose, mode="normal"):
+def find_issues(cleaned_prose, mode="normal", max_chars=None):
     issues = []
+    if re.match(r"^(?:是我的(?:问题|错)|是?我把(?:它|这事|事情|话|这问题)(?:做成|写成|写岔|改岔|弄错|搞错)|是?我写岔了|是?我改岔了)", cleaned_prose.strip()):
+        issues.append("开头又在检讨自己（像标准检讨书），把自我批评删掉，直接接话或说正事")
     if mode != "format":
         if re.search(r"(?m)^\s*#{1,6}\s", cleaned_prose) or re.search(r"[。！？]#{1,6}\s", cleaned_prose):
             issues.append("还有 Markdown 标题没清掉，改成自然句子开头")
@@ -467,7 +471,8 @@ def find_issues(cleaned_prose, mode="normal"):
     elif len(paras) >= 3 and len(paras[-1]) <= 120 and bigram_overlap(paras[0], paras[-1]) >= 0.55:
         issues.append("最后一段基本是在复述第一段结论，删掉这段重复总结（有新增信息就并进正文）")
 
-    limit = 800 if mode == "steps" else (2000 if mode == "format" else 360)
+    default_limit = 800 if mode == "steps" else (2000 if mode == "format" else 280)
+    limit = max_chars if max_chars is not None else default_limit
     if len(cleaned_prose) > limit:
         issues.append(f"这段有 {len(cleaned_prose)} 字，超了简短上限 {limit} 字：砍掉原理铺垫、检查流水账和重复解释，把结论、关键数字和下一步动作留住")
     if mode == "normal" and len([x for x in cleaned_prose.split("\n\n") if x.strip()]) > 3:
@@ -484,11 +489,11 @@ def extract_numbers(s):
     return re.findall(r"\d+(?:\.\d+)?(?:%|元|块|GB|MB|TB|g|kg|mg|V|W|mAh|Hz|MHz|GHz|cm|mm|斤|℃|度|条|个|次|分钟|小时|天|岁)?", s)
 
 
-def process_draft(draft, mode="normal"):
+def process_draft(draft, mode="normal", max_chars=None):
     protected, store = protect(draft)
     shaped = format_prose_structure(protected, mode=mode)
     edited = apply_prose_edits(shaped)
-    issues = find_issues(edited, mode=mode)
+    issues = find_issues(edited, mode=mode, max_chars=max_chars)
     final_text = restore(edited, store).strip()
 
     # 信息不丢护栏：优先于风格问题排在前面（比对纯数字部分）
@@ -547,6 +552,7 @@ def main():
     ap.add_argument("--init", action="store_true", help="输出固定 Kimi娘人设与规则卡")
     ap.add_argument("--mode", choices=["normal", "steps", "format"], default="normal")
     ap.add_argument("--stats", action="store_true", help="查看实际跑脚本的统计")
+    ap.add_argument("--max-chars", type=int, default=None, help="覆盖 normal 模式字数上限（默认280，范围40~10000）")
     args = ap.parse_args()
 
     if args.init:
@@ -556,7 +562,7 @@ def main():
             "workflow": WORKFLOW_NOTE,
             "modes": {
                 "chat_only": "纯闲聊不跑本脚本（只按 persona 人设自然聊，不套大白话模板）",
-                "normal": "任务做完后的解释/方案说明/查资料总结用（简短大白话，去标题加粗非步骤列表，带数字与字数防丢护栏）",
+                "normal": "任务做完后的解释/方案说明/查资料总结用（默认≤280字、≤3段，可用 --max-chars 调大；带数字与字数防丢护栏）",
                 "steps": "教软件操作步骤或安全红线时用，保留编号步骤",
                 "format": "用户明确要表格/列表/Markdown/公文报告格式时用，只清套话不动结构",
             },
@@ -572,7 +578,8 @@ def main():
     if not draft.strip():
         print(json.dumps({"ok": True, "empty": True, "next": "草稿为空，不要发空消息。"}, ensure_ascii=False))
         return
-    print(json.dumps(process_draft(draft, mode=args.mode), ensure_ascii=False))
+    mc = max(40, min(10000, args.max_chars)) if args.max_chars is not None else None
+    print(json.dumps(process_draft(draft, mode=args.mode, max_chars=mc), ensure_ascii=False))
 
 
 if __name__ == "__main__":
