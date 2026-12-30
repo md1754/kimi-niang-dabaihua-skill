@@ -364,7 +364,7 @@ def is_step_item(s):
         s = s.split("，", 1)[1]
     if STEP_WORDS.search(s):
         return True
-    if "\x00P" in s and re.search(r"(/|\ .py|\.toml|--|sudo|python|npm|cd )", s):
+    if "\x00P" in s and re.search(r"(/|\.py|\.toml|--|sudo|python|npm|cd )", s):
         return True
     return False
 
