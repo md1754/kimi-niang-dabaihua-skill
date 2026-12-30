@@ -392,7 +392,7 @@ def format_prose_structure(text, mode="qa"):
     while i < n:
         ln = lines[i].rstrip()
         s = ln.strip()
-        if not s or re.match(r"^([-*_][\s]*){3,}$", s):
+        if not s or re.match(r"^([-*_]\s*){3,}$", s):
             if out and out[-1] != "":
                 out.append("")
             i += 1
