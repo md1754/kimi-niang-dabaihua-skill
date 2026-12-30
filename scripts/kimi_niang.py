@@ -799,7 +799,7 @@ def process_draft(draft, mode="qa", max_chars=None, final=False, must_keep_arg=N
             bump_stat("final_pass")
         else:
             out["todo"] = issues[:6]
-            out["next"] = "终稿没过，按 todo 逐条改掉（砍次要细节、拆短句、用她的短句口气），改完把新终稿再跑一次 --final，拿到 ok=true 才准原样发；不许靠换 mode、加 --max-chars 或分两轮放弃验收来绕。"
+            out["next"] = "终稿没过，按 todo 逐条改掉（砍次要细节、拆短句、用她的短句口气），改完把新终稿再跑一次 --final，拿到 ok=true 才准发；不许靠换 mode、加 --max-chars 或分两轮放弃验收来绕。"
             bump_stat("final_block")
         out["recency_reminder"] = recency_tip(eff, out["ok"])
         return out
