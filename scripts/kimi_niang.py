@@ -286,7 +286,7 @@ def save_len_hist(session, hist):
             with open(p, "r", encoding="utf-8") as f:
                 d = json.load(f)
     except Exception:
-        pass
+        d = {}
     d[session] = hist[-8:]
     try:
         with open(p, "w", encoding="utf-8") as f:
