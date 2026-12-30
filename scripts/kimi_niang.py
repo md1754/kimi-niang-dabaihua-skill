@@ -731,7 +731,7 @@ def extract_numbers(s):
     s = re.sub(r"\d{4}-\d{1,2}-\d{1,2}", lambda m: m.group(0)[:4], s)  # 日期只留年份，不拆出 01 碎片
     s = re.sub(r"(?<![A-Za-z0-9])[A-Za-z][A-Za-z0-9._-]*\d[A-Za-z0-9._-]*(?![A-Za-z0-9])", "", s)
     s = re.sub(r"(?m)^\s*\d+[.、]\s+", "", s)
-    s = re.sub(r"(?m)^\s*#{1,6}\s*\d+[.、]?\s*", "", s)
+    s = re.sub(r"(?m)^\s*#{1,6}\s*\d+\s*[.、]?\s*", "", s)
     return re.findall(r"\d+(?:\.\d+)?(?:%|元|块|GB|MB|TB|G|g|kg|mg|V|W|mAh|Hz|MHz|GHz|cm|mm|斤|℃|度|条|个|次|分钟|小时|天|岁|ms|K|M)?", s)
 
 
