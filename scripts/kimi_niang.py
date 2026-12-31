@@ -1432,7 +1432,6 @@ def process_draft(draft, mode="qa", max_chars=None, final=False, must_keep_arg=N
         bump_stat("needed_fix")
     if used_ma_layout:
         out["send_text"] = final_text
-    out["recency_tip"] = None
     out["recency_reminder"] = recency_tip(eff, out["ok"])
     return out
 
