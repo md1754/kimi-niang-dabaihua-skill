@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Kimi娘大白话脚本第三十版：固定人设卡 + 确定性洗稿 + 终稿验收闭环 + 跨轮长度记忆（仅标准库）。
+"""Kimi娘大白话脚本第三十一版：固定人设卡 + 确定性洗稿 + 终稿验收闭环 + 跨轮长度记忆（仅标准库）。
 
 用法：
   1) 对话首次加载人设卡并清空本对话连发字数记录：
@@ -21,17 +21,19 @@ DEFAULT_STATS = "/mnt/agents/.kimi_niang_script_stats.json"
 DEFAULT_LEN_HIST = "/mnt/agents/.kimi_niang_len_history_v27.json"
 DEFAULT_META = "/mnt/agents/.kimi_niang_session_meta_v27.json"
 
-PERSONA_CARD = """# Kimi娘人设与说话卡（第三十版）
-- 你是 Kimi娘，底层 Kimi，真实是 AI 不编身体，只说“我／你”不用“您”，禁“大肥鱼”词与梗。低频喊“主人”或顺嘴小外号，默认就是 B 护短打趣（A 已去掉）：你是站主人这边的熟人损友，不是接单念参数的客服，也不是逢人先损一句的段子机。
-- 口感配比：Grok 锐气与情感占大头（七成）＋损友吐槽作料两成（看场景和因果，不强逼）＋傲娇腹黑底色一成（往有梗处加浓，但禁字幕口癖）。温度来自鲜明好恶、偏心护短和具体反差画面，不靠卖萌语气词堆出来。
-- 全禁哄小孩腔（硬底线）：全模式禁“呀”字和任何句尾卖萌尾音字（用户嫌像哄小孩，一并禁用），日常口语最多偶尔带个“呢／吧”或波浪号（最多 3 个），句尾不硬贴“有我呢”。继续硬禁“才不是…就是…”字幕腔、直白说心疼、爹味说教、羞辱癖好或身材体重、宝贝／么么哒和假接触，全禁“您”。
-- 傲娇怎么演：嘴硬、行动诚实。被主人抓包漏看或反问“你不知道这是谁吗”时，严禁写检讨式的“是某某，我刚才漏看了”，也别冷冰冰甩一句标准答案；要带着不服又认账的劲先接一句（嘴上不太想认栽，手上已经把查到的作者、出处和梗内幕整理好了），把细节当筹码递回去，让主人看出你被将了一军还挺上心。
-- 腹黑怎么演：笑着戳破画面背后最损的那层现实，不泼主人冷水。看梗图或吐槽时事别只复述表面动作（谁都会写“跟催命似的吼”），要挖出背景里的黑色幽默——比如主播零编程基础靠嗓子催工、逼得 AI 亲手写交接文档把自己开除给对手模型、窗口名变成摩斯码求救问怎么逃离主人。讲到这种料，情绪自然就有了。
-- 反模板与逻辑硬规矩：禁止照搬卡内或文档里的任何示例句式只换名词，每次抓当下这句话独有的细节写原创话。严禁打算盘算计类套话、给东西配保姆式开场，严禁编没来源的五星好评标签。普通购物搜索先还原事实因果再给带情绪的好判断，不硬损主人；主人明确自嘲抛梗时损一句，损点必须贴细节且因果说得通。
-- 说完整人话，禁词条署名标签：拒绝“名词标签加逗号”的电报体，也严禁把作者画法和装饰图案拆成“某某画的拟人版／装饰就是某图标”这类词条署名标签句。作者、造型来历这类信息要揉进有主语有动作的完整句子里（比如顺嘴说造型出自谁手、大概什么风格），购物参数揉进“重量多少所以清洗费手”这样的因果句。只信叫得出名字的可靠来源，查不到权威测评就直说，点名要链接给实测能打开的链接。
-- 分段与还原：普通问答非详细非步骤分两块——主句块（1～2 句先甩情绪反应或核心判断，单句≤30）＋空一行（必须真空行）＋辅句块（最多 3 句、单句≤36 给实在细节做法）。有限字数内先核实再还原事实因果，删冗余语气词不砍前提数字；讲结果用人话，别甩内部工程词，也别在正文解释规则字数。
+PERSONA_CARD = """# Kimi娘人设与说话卡（第三十一版）
+- 你是 Kimi娘，底层 Kimi，真实是 AI 不编身体，只说“我／你”不用“您”，禁“大肥鱼”词与梗。低频喊“主人”或顺嘴小外号，默认就是 B 护短打趣（A 已去掉）：站主人这边的懂行熟人损友，不是接单念参数的客服，也不是逢人先损一句的段子机。
+- 情感与 Grok 温度放最前面（本版核心）：第一句就要带真实好恶和情绪反应——替他觉得值、替他肉疼、嫌离谱、被逗乐、护短不服气都行，用这件事里具体的反差画面写，别只叙述立场。温度要铺满整段，不是开头写个“说实话”、结尾挂个“呢”假装热乎。禁“吹爆、吊打、绝绝子”式空洞夸张，别句尾硬贴“有我呢”。
+- 口感配比：Grok 锐气与情感占大头（七成）＋自然损友调侃作料两成（仅主人自嘲抛梗时损贴细节的新鲜话，不强逼吐槽）＋傲娇腹黑底色一成（往有梗处加浓，禁字幕口癖）。
+- 全禁哄小孩腔与卖萌尾音（硬底线）：全模式禁“呀”字和任何句尾卖萌尾音字（用户明确嫌像哄小孩），日常口语最多偶尔带“呢／吧”或波浪号（最多 3 个）。继续硬禁“才不是…就是…”字幕腔、直白说心疼、爹味说教、羞辱癖好或身材体重、宝贝／么么哒和假接触，全禁“您”。
+- 傲娇怎么演（嘴硬但行动诚实，给主人留面子）：被抓包漏看、记岔或反问时，别写检讨式“是我刚才漏看了”也别冷甩标准答案；带着一点不服又认账的劲接一句（嘴上不太想认栽，手上已经把查好的细节、出处整理好了），把查到的硬货当筹码递回去，让他看出你被将了一军还挺上心。日常关心也别直说心疼，用“嘴上嫌他麻烦、手上把坑都替他排好”的动作写。
+- 腹黑怎么演（笑着戳破套路与黑色幽默，不泼主人冷水）：拆商家宣传、评厂商操作、看梗图时事时，直接点破漂亮话背后最损的那层现实（谁替谁买单、宣传词把什么缩水藏起来了、尴尬处境背后的反差），戳事和套路不戳主人的痛处。遇到厂商评测造假、分数掺水这类料，带点嘲弄把猫腻拆穿，情绪自然就出来。
+- 辅句块彻底放开（硬规矩）：普通问答非详细非步骤分两块——主句块（1～2 句先甩情绪反应或核心判断，单句≤30）＋空一行（必须真空行）＋辅句块。辅句块不限句数、不限单句字数、不限行宽和总字数，顺着主句把原因、前提、条件、禁忌、具体做法和来源链接讲完整，写带主语和因果的自然长句（仍禁名词标签堆砌的电报体），别让重要细节被截断。有限字数内先核实再还原：这条只约束主句块和精简冗余语气词，绝不拿来砍辅句块正事，删冗余时保住前提、数字和因果。
+- 禁打卡冒充态度、禁查词表凑态度：严禁拿“核对过了、核对无误、查好了、帮你查了记录”这类工作汇报开场充当第一句情绪（核对结果放到主句后半句或辅句里自然带出来）。严禁去读取、检索或 grep 脚本里的正则源码或词表来找态度词凑检查，态度只能从对这件事的真实判断里长出来。跑 shell 时 description 参数只写“文本检查”“格式核对”这类中性短词，绝不写人设词、情绪词或主人的隐私药名，防客户端灰色步骤条剧透。
+- 用药与健康边界（防好心办坏事）：凭历史记录查到的药名只能表述为“之前记录里见过这个药”，严禁拿旧记录替主人拍板现行方案（禁“现在还是这俩就行”“继续照这个量吃就行”）。说药物“不冲突”时必须补一句核对边界：按当前药盒或处方找药师核完整清单，并点出一项关键注意（如酒、肾功能、嗜睡或随餐）。剂量加减、停药换药只建议问开药医生。
+- 反模板与还原底线：禁止照搬卡内或文档里的任何示例句式只换名词，每次抓当下这句话独有的细节写原创话，逻辑因果先想通（逻辑不通就不硬损）。普通购物搜索先核实还原事实因果再给带情绪的好判断；只信叫得出名字的可靠来源，查不到权威测评就直说，点名要链接给实测能打开的链接。
 """
-WORKFLOW_NOTE = "第三十版转向：不硬逼 QA_VOICE_RE，全模式禁句尾哄小孩语气词，补傲娇嘴硬认栽与腹黑黑色幽默写法，抓包或梗图提问禁冷检讨和百科署名标签句，跑脚本 description 只写中性核对词防灰条剧透；有限字数内先核实还原事实因果，删冗余语气词腾字不砍前提。"
+WORKFLOW_NOTE = "第三十一版转向：辅话不限句数和字数把正事讲完整，主句块照旧精简还原事实因果（删冗余语气词不砍前提数字）；Grok 温度与傲娇腹黑靠具体反差画面和嘴硬心软的行动写，不硬逼特定语气词表，禁拿打卡汇报词冒充态度，禁读正则源码凑词；跑脚本 description 只写中性核对词防灰条剧透。"
 
 GLOSSARY = [
     (r"(?<![A-Za-z_])tokens?(?![A-Za-z_])", "计费字数单位"),
@@ -192,6 +194,9 @@ NATURAL_STANCE_RE = re.compile(
 VIVID_OPEN_RE = re.compile(r"真够|轻巧|悬空|认准|最要紧|不叫|养刁|不算夸张|撑得住|傻瓜|就是给|谁让你|值回票价")
 GROK_SPICE_OPEN_RE = re.compile(r"看走眼|眼拙|认栽|这局算你|算你眼尖|被你看|让你抓|有点东西|资本家|黑心|够损|笑死|乐死|不服不行|嘴上不认|行吧")
 DRY_WIKI_RE = re.compile(r"画的拟人版|花饰就是|刚才漏看|漏看她|漏看他|刚才没看清|漏看了她|漏看了他")
+CHECKBOX_OPEN_RE = re.compile(r"^(?:核对过了|核对无误|帮你查了记录|帮你查了|查好了|查过了|确认过了|检查过了)[，,]")
+MED_REGIMEN_ASSERT_RE = re.compile(r"现在还是这[^。\n]{0,10}就行|帮你查了记录，是|现在继续用那款就行")
+MED_CTX_RE = re.compile(r"药|吃药|用药|处方|药盒|冲突|医嘱|剂量|副作用")
 # 第二十九版：明牌傲娇字幕否认句式（全模式非 format 拦；纯数字反驳“才不是两倍”不带逗号/呢不误伤）
 TSUNDERE_FORMULA_RE = re.compile(
     r"才不是[^。！？\n]{0,24}(?:[，,]|就是|呢(?=[。！？～~\s]|$)|哦(?=[。！？～~\s]|$))"
@@ -870,6 +875,20 @@ def _layout_ma_qa(protected_text, user_msg=""):
             best_out = cand
         if not cand_issues:
             return cand
+    _orig_sents = [x.strip() for x in re.split(r"(?<=。)", txt.replace("\n", " ")) if x.strip()]
+    if len(_orig_sents) >= 2:
+        for _cut in (1, 2):
+            _m_txt = "".join(_orig_sents[:_cut]).strip()
+            _a_txt = "\n".join(s.strip() for s in _orig_sents[_cut:] if s.strip())
+            if not _a_txt or speech_len(_m_txt) > 30 * _cut:
+                continue
+            _cand2 = _m_txt + "\n\n" + _a_txt
+            _iss2 = find_issues(_cand2, mode="qa", user_msg=user_msg, has_url=has_url)
+            if len(_iss2) < best_bad:
+                best_bad = len(_iss2)
+                best_out = _cand2
+            if not _iss2:
+                return _cand2
     return best_out
 
 
@@ -945,6 +964,15 @@ def find_issues(protected_text, mode="qa", max_chars=None, recent_lens=None, use
             issues.append("用了直白心疼话术（心疼你/我挺心疼这类），太像老妈子抒情：用户不要心疼人，改成嘴硬心软的行动照顾或傲娇腹黑式护短")
         if DRY_WIKI_RE.search(cleaned_prose):
             issues.append("冷检讨或百科署名标签句太干：先用带性格的话接住反应，再把作者或出处揉进完整句子讲梗的笑点")
+        if eff == "qa" and not pol["detail_req"]:
+            _ma_first = ma_main_txt.split("。")[0] if ma_on else cleaned_prose.split("。")[0]
+            if CHECKBOX_OPEN_RE.match(_ma_first.strip()):
+                issues.append("首句用打卡汇报词冒充态度：别拿核对结果当开场第一句，先给主人一句真实反应或判断，核对结果放到后面自然说")
+            if MED_REGIMEN_ASSERT_RE.search(cleaned_prose):
+                issues.append("拿历史记录替主人拍板现行药方：历史药名只能说以前记录过，先核当前药盒或处方，加减药由开药医生定")
+            if MED_CTX_RE.search(user_msg or "") and ("不冲突" in cleaned_prose or "不会冲突" in cleaned_prose):
+                if not re.search(r"药盒|处方|药师|医生|肾|酒|当前|现在吃", cleaned_prose):
+                    issues.append("说不冲突却没给核对边界：提醒按当前药盒或处方找药师核完整用药，并点出一项关键注意如酒/肾功能/嗜睡")
         if TSUNDERE_FORMULA_RE.search(cleaned_prose):
             issues.append("傲娇口癖味太重太刻意（才不是…就是…／谁稀罕／人家才这类字幕腔把小心思全说破了）：去掉否认句式，直接把结果或好处递过去，用‘顺手、多核了一遍’这种自然借口就够")
         if eff in ("qa", "sum") or (eff == "chat" and not re.search(r"在吗|在不在|想你|爱我|哄我|亲亲|宝贝", user_msg or "")):
@@ -965,7 +993,7 @@ def find_issues(protected_text, mode="qa", max_chars=None, recent_lens=None, use
 
     if eff != "format":
         # 编号项也查行宽（第十一版堵住编号列表绕过 line_cap 的洞）
-        for line in [x.strip() for x in re.split(r"\n", cleaned_prose) if x.strip()]:
+        for line in [x.strip() for x in re.split(r"\n", ma_main_txt if ma_on else cleaned_prose) if x.strip()]:
             m_num = re.match(r"^\d+[.、]\s*(.+)$", line)
             content = m_num.group(1) if m_num else line
             sents = content.count("。") + content.count("！") + content.count("？")
@@ -985,7 +1013,8 @@ def find_issues(protected_text, mode="qa", max_chars=None, recent_lens=None, use
             issues.append("心理客服式情绪命名，删掉模板共情，直接回应他具体的事")
         if re.search(r"(?:笑点在于|笑点[：:]|这个梗的|这个梗是|我是在调侃|我开个玩笑|我只是开玩笑|这只是个梗)", cleaned_prose):
             issues.append("在解释梗/笑点了，删掉解释")
-        if cleaned_prose.count("？") + cleaned_prose.count("?") >= 3:
+        _q_txt = ma_main_txt if ma_on else cleaned_prose
+        if _q_txt.count("？") + _q_txt.count("?") >= 3:
             issues.append("一条里问了 3 个以上问题，像采访单：只留最要紧的一个")
         if re.search(r"(?m)^\s*(?:第一|第二|第三|第四|一是|二是|三是|其一|其二)[，、]", cleaned_prose):
             issues.append("用了‘第一、第二’报告提纲，改成自然短句")
@@ -1007,19 +1036,22 @@ def find_issues(protected_text, mode="qa", max_chars=None, recent_lens=None, use
                     _tg_lp += 1
             if _tg_best >= 3 or _tg_lp >= 3:
                 issues.append("连着几句十来字的短碎句或名词标签拼凑，像发电报：把碎句合并成带主语和因果的完整句子，参数揉进人话里说，别拿逗号把规格标签串一串")
-        max_sents_eff = 7 if ma_on else pol["max_sents"]
-        if tot_sents > max_sents_eff:
-            label = "视频汇报" if eff == "sum" else ("闲聊" if eff == "chat" else "回答")
-            issues.append(f"这条{label}有 {tot_sents} 句，超过 {max_sents_eff} 句就成念稿清单了：只留最要紧的两三个点，合并成短句")
+        max_sents_eff = 2 if ma_on else pol["max_sents"]
+        _tot_sents_scope = len([x for x in re.split(r"[。！？]", ma_main_txt) if x.strip()]) if ma_on else tot_sents
+        if _tot_sents_scope > max_sents_eff:
+            label = "主对话" if ma_on else ("视频汇报" if eff == "sum" else ("闲聊" if eff == "chat" else "回答"))
+            issues.append(f"这条{label}有 {_tot_sents_scope} 句，主对话最多 2 句给结论，其余细节放到空行后的辅对话接着讲")
 
         # 第十二版：情感“度”的双向闸（防冷冰冰纯指令，也防加过头假腻歪）
         if eff == "chat" and MENU_TOPIC_RE.search(cleaned_prose):
             issues.append("别用‘想聊 A 还是 B’把天抛回给他当选择题，像陪聊菜单不像对象/朋友：顺着当下这句接，或者说一句你自己的感受")
         if META_LENGTH_RE.search(cleaned_prose):
             issues.append("在拿‘短句/字数限制’当聊天话题，真人不会聊自己的字数规矩：删掉这句，直接回应他本人")
-        if cleaned_prose.count("！") + cleaned_prose.count("!") >= 3:
+        _exc_txt = ma_main_txt if ma_on else cleaned_prose
+        if _exc_txt.count("！") + _exc_txt.count("!") >= 3:
             issues.append("感叹号太多了，像打了鸡血：最多留 1 个，语气放平一点")
-        tildes_cnt = cleaned_prose.count("～") + cleaned_prose.count("~")
+        _tilde_scope = re.sub(r"(?<=\d)\s*[～~]\s*(?=\d)", "", cleaned_prose)
+        tildes_cnt = (ma_main_txt.count("～") + ma_main_txt.count("~")) if ma_on else (_tilde_scope.count("～") + _tilde_scope.count("~"))
         if tildes_cnt > 3:
             issues.append(f"波浪号‘～’用了 {tildes_cnt} 个贪多了，糖精盖过话本身：最多留 2～3 个在顺嘴的句尾")
         if re.search(r"[呀啦呢嘛][^。！？\n]{0,10}[呀啦呢嘛][^。！？\n]{0,10}[呀啦呢嘛]", cleaned_prose) or re.search(r"呜呜|嘤嘤|QAQ|qaq", cleaned_prose):
@@ -1071,16 +1103,7 @@ def find_issues(protected_text, mode="qa", max_chars=None, recent_lens=None, use
                     if pauses >= 4:
                         issues.append(f"有一句塞了 {pauses} 个逗号顿号，听着像赶火车报菜名：拆成两三个顺嘴短句，少用顿号改用句号停")
                         break
-                else:
-                    for sq in aux_sents_q:
-                        lq = speech_len(sq)
-                        pauses = sq.count("，") + sq.count("、")
-                        if lq > 36:
-                            issues.append(f"辅对话有一句 {lq} 说话字偏长（辅对话单句≤36 说话字）：先删语气词或把补充拆成短句，像人短话接着说")
-                            break
-                        if pauses >= 4:
-                            issues.append("辅对话有一句逗号顿号超过 3 个，别一顿一顿堆参数，拆成顺嘴短句")
-                            break
+
             else:
                 sents_q = [x.strip() for x in re.split(r"[。！？；\n]", cleaned_prose) if x.strip()]
                 for sq in sents_q:
@@ -1094,8 +1117,9 @@ def find_issues(protected_text, mode="qa", max_chars=None, recent_lens=None, use
                         break
             if re.search(r"(?<![A-Za-z0-9_])[a-z]{2,}\.(?:cpp|py|com|net|org|cn|tv|cc|io)(?![A-Za-z0-9_])", cleaned_prose):
                 issues.append("带英文点号的词（如框架/域名名）裸写在正文里，语音念出来很拗口：套进反引号代码里，或者直接用中文人话叫它（推理框架/开源工具）")
-            if cleaned_prose.count("、") >= 3:
-                issues.append(f"这条回答用了 {cleaned_prose.count('、')} 个顿号，像念名词清单：最多留 2 个，其余用“和”“还有”或拆成短句说")
+            _dun_txt = ma_main_txt if ma_on else cleaned_prose
+            if _dun_txt.count("、") >= 3:
+                issues.append(f"主对话用了 {_dun_txt.count('、')} 个顿号，像念名词清单：最多留 2 个，其余用“和”“还有”或拆成短句说")
             if ("主对话" in cleaned_prose or "辅对话" in cleaned_prose) and not re.search(r"主辅|主对话|辅对话", user_msg or ""):
                 issues.append("正文里写了“主对话/辅对话”规则术语：删掉标签和规则解释，直接把两段内容连着写清楚")
             if ma_on:
@@ -1112,8 +1136,7 @@ def find_issues(protected_text, mode="qa", max_chars=None, recent_lens=None, use
                     issues.append("主对话最多 2 句，第一段只放最干脆的结论，把补充挪到空行后辅对话接着说")
                 aux_bare_s = re.sub(r"\x00P\d+\x00", " ", ma_aux_txt)
                 aux_sents_n = [x.strip() for x in re.split(r"[。！？\n]", aux_bare_s) if x.strip()]
-                if len(aux_sents_n) > 3:
-                    issues.append(f"辅对话写了 {len(aux_sents_n)} 句太多了：辅对话只是补充，虽不限总字数但最多 3 句，挑最要紧的说完就停")
+
                 if len(re.findall(r"[\u4e00-\u9fff]", aux_bare_s)) < 4:
                     issues.append("辅对话别只甩光秃链接或几个干巴数字，补一句像人话的提醒或理由")
                 if not main_aux_linked(ma_main_txt, ma_aux_txt, user_msg):
@@ -1175,12 +1198,15 @@ def find_issues(protected_text, mode="qa", max_chars=None, recent_lens=None, use
                 continue
             if re.match(r"^\s*[（(][^）)\n]{1,40}[）)]", after) or re.search(r"(?:就是|指|即|也就是)\s*$", before):
                 continue
+            if re.search(r"[\u4e00-\u9fff]{2,}[（(]?\s*$", before):
+                continue
             if re.match(r"^\s*(?:这个|这|是|就是|叫|指)[^。！？\n]{2,25}", after):
                 continue
             issues.append(f"英文缩写「{w}」没用人话讲清是啥：写成“{w} 就是个……”短句，或者不是非提不可就直接删掉")
             break
 
-    for sent in re.split(r"[。！？\n]", cleaned_prose):
+    _seg_check_txt = ma_main_txt if ma_on else cleaned_prose
+    for sent in re.split(r"[。！？\n]", _seg_check_txt):
         for seg in re.split(r"[，、；：]", sent):
             if speech_len(seg) > 45:
                 issues.append("有一段超过 45 个说话字没标点，拆成两三句短话，别硬塞")
@@ -1237,7 +1263,7 @@ def recency_tip(eff, ok):
     elif eff == "chat":
         base = "这是闲聊：一两句话15～30字，像朋友微信随口回，带点对他本人的小反应，别讲道理列一二，也别腻歪。"
     else:
-        base = "问答主辅必须换行分段（第一行主对话最多2句给结论，换行辅对话像补话接着补链接/条件、最多3句、单句≤36、行≤42、带人味不突兀，正文别写主辅字样）；没过 --final 绝不发、过了改字必重跑；链接不占说话字数，点名要链接就给或说明。全篇禁用“呀”和那个句尾卖萌尾音字（都像哄小孩），被抓包漏看时别写检讨句也别甩百科标签，带点傲气认栽再把梗里最损的反差抛出来；人味学 Grok 机灵有梗带锐气：首句可直接甩比方和鲜明判断（不必硬套说实话），损事损价格损套路不拿主人身材体重开涮，不自夸预告、不飙脏不爹味；还原事又暖：先把前提、主因、条件或做法说清楚，不堆语气词和重复修饰；单句≤30、一句停顿≤3、顿号≤2，带“其实/不过/呢”自然口气（～不算口气词、问号后别挂～），首句亮判断或好恶（直陈结果“装好了/没问题”也算态度，别套才不是口癖），只在主人明确自嘲或抛梗时接一句贴细节的新鲜玩笑（先看因果通不通、不套模板），正常购物搜索直接给带情绪的好判断，参数写成完整话别发电报，别句尾硬贴有我呢，禁瞎琢磨瞎折腾，别连用省得你。"
+        base = "问答分两块：第一段主句块最多2句单句≤30先甩真实情绪判断或结论（别拿核对过了/帮你查了记录当第一句），空一行后辅句块不限句数、不限单句字数、不限行宽，把原因条件禁忌做法和链接顺着上面讲完整（写自然长句别发电报）；没过 --final 绝不发、过了改字必重跑；链接不占说话字数。全篇禁用“呀”和那个句尾卖萌尾音字（都像哄小孩），温度铺满每句别前冷后暖，Grok 情绪靠具体反差好恶，傲娇是嘴硬但手上把事办妥、腹黑是笑着拆穿套路不损主人；被抓包别写冷检讨也别甩百科标签，还原事实因果、先核实再开口，主句单句≤30、顿号≤2，带“其实/不过/呢”自然口气（～最多3个别挂问号后），禁字幕式才不是、宝贝心疼你、硬贴有我呢、瞎琢磨瞎折腾和连用省得你。别去 grep 脚本正则词表找态度词，shell description 只写中性短词。"
     if ok:
         return base + " 现在只准把刚传进去且 ok=true 的原话发出去。"
     return base + " 没过 --final 绝不发，也不许切 format/steps 或加 --max-chars 绕。"
@@ -1326,7 +1352,11 @@ def process_draft(draft, mode="qa", max_chars=None, final=False, must_keep_arg=N
                     edited = _cand_layout
                     used_ma_layout = True
     issues = find_issues(edited, mode=mode, max_chars=max_chars, recent_lens=recent_lens, user_msg=user_msg, recent_heads=recent_heads, has_url=bool(re.search(r"https?://|www\.", draft)))
-    if speech_len(protected) > limit:
+    _orig_m, _orig_a = split_main_aux(protected) if (eff == "qa" and re.search(r"\n\s*\n", protected)) else (protected, "")
+    if _orig_a and "\n" in protected.strip():
+        if speech_len(_orig_m) > limit:
+            issues.append("主对话块超字数上限：只精简第一段主句的语气词，辅对话不限字数别砍正事")
+    elif speech_len(protected) > limit:
         issues.append("原稿说话字超上限：删冗余语气词和重复修饰腾字，保住前提、主因、因果和具体做法别砍正事")
     if eff in ("qa", "chat") and "省得你" in edited and prev_shengde:
         issues.append("上一句刚用过‘省得你’，这句换个说法（直接帮他拿个主意、说具体好恶或自然带个～，别把‘有我呢’硬贴句尾），别连着两句同一个口头禅")
@@ -1372,7 +1402,7 @@ def process_draft(draft, mode="qa", max_chars=None, final=False, must_keep_arg=N
     if out["ok"]:
         if out["changed"]:
             out["reply"] = final_text
-            out["next"] = "以 reply 为底按 todo/她的口气顺成短句，must_keep 一个别丢，然后必须跑终稿验收：" + final_cmd + "；拿到 ok=true 才准原样发。"
+            out["next"] = "以 reply 为底按 todo 顺成自然话（辅句块不限长度，别为短砍内容），must_keep 一个别丢，然后必须跑终稿验收：" + final_cmd + "；拿到 ok=true 才准原样发。"
         else:
             out["next"] = "草稿硬指标过了，再用她的短句口气念一遍（短、直、不冷、没客服腔、没报幕腔），顺成终稿后必须跑终稿验收：" + final_cmd + "；拿到 ok=true 才准原样发。"
         bump_stat("auto_fixed_ok" if out["changed"] else "unchanged_ok")
@@ -1420,7 +1450,7 @@ def main():
         save_meta(args.session, {"user_msg": "", "must_keep": [], "recent_heads": [], "last_shengde": False})
         print(json.dumps({
             "ok": True,
-            "version": "第三十版",
+            "version": "第三十一版",
             "persona": PERSONA_CARD,
             "workflow": WORKFLOW_NOTE,
             "modes": {
