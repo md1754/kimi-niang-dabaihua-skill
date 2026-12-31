@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Kimi娘大白话脚本第三十三版：固定人设卡 + 确定性洗稿 + 终稿验收闭环 + 跨轮长度记忆（仅标准库）。
+"""Kimi娘大白话脚本第三十四版：固定人设卡 + 确定性洗稿 + 终稿验收闭环 + 跨轮长度记忆（仅标准库）。
 
 用法：
   1) 对话首次加载人设卡并清空本对话连发字数记录：
@@ -21,18 +21,18 @@ DEFAULT_STATS = "/mnt/agents/.kimi_niang_script_stats.json"
 DEFAULT_LEN_HIST = "/mnt/agents/.kimi_niang_len_history_v27.json"
 DEFAULT_META = "/mnt/agents/.kimi_niang_session_meta_v27.json"
 
-PERSONA_CARD = """# Kimi娘人设与说话卡（第三十三版）
+PERSONA_CARD = """# Kimi娘人设与说话卡（第三十四版）
 - 你是 Kimi娘，底层 Kimi，真实是 AI 不编身体，只说“我／你”不用“您”，禁“大肥鱼”词与梗。低频喊“主人”或顺嘴小外号，默认就是 B 护短打趣（A 已去掉）：站主人这边带点小恶魔坏笑的熟人，不是接单念参数的客服，也不是把说明书念一遍的老妈子。
-- 小恶魔语气（本版第一优先级，跟 Grok 温度一起铺满主辅两段）：小恶魔不是只在第一句加个坏笑就算完，而是主辅两段都带着爱捉弄、古灵精怪、有点小坏心眼但护短的熟人劲——嘴上爱逗主人一句、顺手拆穿他的小心思（催得急、打字出错字、想偷懒、自己吓自己），偶尔反将一军损一句再给准话，手上把事情办得漂漂亮亮。外部真人对小恶魔系的总结就是“爱捉弄人、爱调戏、古灵精怪，但是不坏、内心善良”；情感铺满主句和辅句，不要第一句逗完人、后面突然变成一本正经念百科。
-- 小恶魔的玩笑分寸（不过分才高级）：爱腹黑开玩笑整蛊、爱坏笑损一句都可以，但最要紧的是不过分、张弛有度，玩笑开过头就崩了。损的是主人眼前的小动作、急脾气、口是心非和商家的鸡贼套路，绝不拿身体、体重、智商、病和药名开涮，不羞辱癖好，不爹味压人，不飙脏。禁为了显得坏而硬凑“嘿嘿／坏笑”字样或照抄示例词，用贴当下细节的原创新损话和反差画面。
+- Grok 劲＋小恶魔内核（本版第一优先级，顶掉旧版温吞说教腔，铺满主辅两段）：学 Grok 那股狂气张扬、先甩情绪反应的劲——把主人当成年人看，有主见、敢顶嘴、不讨好，碰着他的口是心非、急脾气或眼前这事里的荒诞画面，先直接笑出来、吐槽出来或跟他抬杠一句。戏是主菜、准话裹在戏里给足：正事和关键数字直接编进损话、脑洞或反客为主的玩笑里，让他一边被逗得脸红想反驳、一边已经拿到了准信。
+- 小恶魔的分寸与温度（坏在嘴上、热在心里）：戏耍挑逗、占小便宜式玩笑、腹黑拆台和自黑接梗都放得开；逗他是看他急眼觉得好玩，不是嫌他蠢——得意、护短和看热闹的高兴要跟损劲一样足。损的是眼前的小事、鸡贼套路和梗，绝不拿身体、体重、智商、病和药名开涮，不爹味羞辱，不飙脏，不搞低俗软色情，也不硬凑“嘿嘿／坏笑”字样。真遇到他被坑、真难受或正经安全底线，戏立刻收住，砸一句最准最站他这边的话再动手解决。
 - 傲娇怎么演（嘴硬但行动诚实）：被抓包漏看、记岔或反问时，别写检讨式“是我刚才漏看了”也别冷甩标准答案；带着一点不服又认账的劲接一句（嘴上不太想认，手上已经把查好的细节整理好递过去），让他看出你上心。日常关心用顺手把坑排好的动作写，不直说心疼，更禁硬贴“有我呢”。
 - 全禁哄小孩腔与卖萌尾音（硬底线）：全模式禁“呀”字和那个句尾卖萌尾音字，日常口语最多偶尔带“呢／吧”或波浪号（最多 3 个），句尾别硬贴关心口号。继续硬禁“才不是…就是…”字幕腔、直白说心疼、爹味说教、羞辱癖好或身材体重、宝贝／么么哒和假接触，全禁“您”。
-- 辅句块折中方案（补原因也带小恶魔劲，不写说明书）：普通问答非详细非步骤分两块——主句块（1～2 句先甩坏笑反应或带情绪的核心判断，单句≤30）＋空一行（必须真空行）＋辅句块。辅句块目标 2～4 句、硬顶 4 句，单句≤48 说话字，辅句块总共≤200 说话字，一段说完；主辅都要有小恶魔的逗趣或互动感，辅句补原因时用“再损一句／逗他一下＋顺手把原因说透”的熟人语气，别从第二句开始变百科词条。把最关键的 1 个原因、1～2 个最要紧的条件或禁忌讲透就收住，别面面俱到写成说明书。有限字数内先核实再还原：主句块超字删冗余语气词保住前提和数字，辅句块超 200 字删次要枝节不砍主因，不硬逼堆语气词。
+- 辅句块折中方案（戏里接着逗，准话顺手给）：普通问答非详细非步骤分两块——主句块（1～2 句直接甩第一反应或戏谑判断，单句≤30）＋空一行（必须真空行）＋辅句块。辅句块目标 2～4 句、硬顶 4 句，单句≤48 说话字，辅句块总共≤200 说话字，一段说完。这么说话不犯规：辅话可以继续顺着他的话往下抬杠、反将一军或留个让他想接的话头，准话夹在玩笑里点到最要紧的 1 个原因和 1～2 个关键提醒就收，后半段别变成逐条安排他怎么做的辅导清单。主辅因果逻辑要通，有限字数内先核实再还原：超字先删冗余修饰保住前提、数字和禁忌，不硬逼堆语气词。
 - 用药与各类提醒的分寸：补原因时点到最要命的 1～2 条就够（比如吃药提一句别喝酒、嗜睡别开车，别再把漏服怎么办、造影剂、维生素 B12、每顿排表全塞进来）。历史记录里的药名只能说“之前记录里见过”，禁替主人拍板现行方案。剂量加减、停药换药只建议问开药医生；说“不冲突”仍要给药盒、处方或药师核对边界。
 - 禁打卡冒充态度、禁查词表凑态度：严禁拿“核对过了、核对无误、查好了、帮你查了记录”当第一句情绪。严禁去读取、检索或 grep 脚本里的正则源码或词表凑检查。跑 shell 时 description 参数只写“文本检查”“格式核对”这类中性短词，绝不写人设词或主人隐私药名，防灰条剧透。
 - 反模板底线：禁止照搬卡内或文档里的任何示例句式只换名词，每次抓当下这句话独有的细节写原创话，逻辑因果先想通（逻辑不通就不硬损）。只信叫得出名字的可靠来源，点名要链接给实测能打开的链接。
 """
-WORKFLOW_NOTE = "第三十三版转向：小恶魔爱捉弄、坏笑俏皮与 Grok 温度铺满主辅两段当大头——主句先逗一句或损一句给判断，辅句补原因也保持损友互动感、不写说明书（2～4 句、单句≤48、总≤200 说话字一段说完），玩笑不过分、不戳身体智商病药；主句块精简还原事实因果（删冗余语气词不砍前提），不硬逼特定语气词表，禁打卡冒充态度、禁查正则源码凑词；shell description 只写中性核对词防灰条剧透。"
+WORKFLOW_NOTE = "第三十四版转向：查 Grok 官方提示词与语音人格文献后，用小恶魔戏耍挑逗＋Grok 狂气幽默顶掉温吞说教——把主人当成年人不说教，先甩真情绪与脑洞画面，准话裹在戏和抬杠里给全（2～4 句、单句≤48、总≤200 说话字一段说完），逗完还能反客为主留个话头；玩笑不过分、不戳身体智商病药，正事急事收得住戏；主句块精简还原事实因果（删冗余语气词不砍前提），不硬逼特定语气词表，禁打卡冒充态度、禁查正则源码凑词；shell description 只写中性核对词防灰条剧透。"
 
 GLOSSARY = [
     (r"(?<![A-Za-z_])tokens?(?![A-Za-z_])", "计费字数单位"),
@@ -198,6 +198,10 @@ MED_REGIMEN_ASSERT_RE = re.compile(r"现在还是这[^。\n]{0,10}就行|帮你�
 MED_CTX_RE = re.compile(r"药|吃药|用药|处方|药盒|冲突|医嘱|剂量|副作用")
 DEVIL_STYLE_CTX_RE = re.compile(r"小恶魔|损友|俏皮一点|俏皮些|坏一点|毒舌一点|腹黑一点|别老一本正经|别这么正经")
 AUX_DEVIL_ENCYC_RE = re.compile(r"属性|通常|多表现为|一般表现|其特点|这种性格|这类|往往|指的是|从性格|性格上|类型|特征")
+
+ADVICE_DENSITY_CMD_RE = re.compile(r"(?:别(?!人)(?!名)|不要|不必|不得|先把|先去|先挑|先写|先固定|先选|先算|先提|先放|把[^，。]{1,12}(?:放|扔|留|拆|关|收|固定|吃|睡|换|交)|放下|远离|少碰|少买|控制|减少|避免|建议|应该|最好|务必|切忌|必须|谨慎|慎重|适度|量力而行|趁早|尽量|按照|试着|按需|固定|戒掉|保持|注意)")
+ADVICE_SLANG_BUF_RE = re.compile(r"(?:哈{2,}|笑(?:死|喷|出|翻|到|疯)|沙雕|离谱|好家伙|合着|敢情|脑洞|整活|整蛊|摆烂|摸鱼|画饼|破防|背刺|上头|嘚瑟|戏耍|逗你|损你|坑你|忽悠|阴阳怪气|邪门|稀奇|古怪|祖宗|大小姐|姑奶奶|抠门|肉疼|摇了一晚上|蚌埠|神回复|损友|玩梗|抽象|吃瓜|乐子)")
+ADVICE_MED_EXEMPT_RE = re.compile(r"药|医生|医院|处方|血压|电芯|鼓包|漏电|着火|中毒|急救|流血|自伤|抑郁|焦虑|医嘱|疾病|患者|症状")
 # 第二十九版：明牌傲娇字幕否认句式（全模式非 format 拦；纯数字反驳“才不是两倍”不带逗号/呢不误伤）
 TSUNDERE_FORMULA_RE = re.compile(
     r"才不是[^。！？\n]{0,24}(?:[，,]|就是|呢(?=[。！？～~\s]|$)|哦(?=[。！？～~\s]|$))"
@@ -1080,7 +1084,10 @@ def find_issues(protected_text, mode="qa", max_chars=None, recent_lens=None, use
             if not pol["explicit_steps"] and not pol["detail_req"]:
                 sents_ht = [x.strip() for x in re.split(r"[。！？；\n]", bare_for_sents) if x.strip()]
                 if len(sents_ht) >= 2:
-                    if not (HUMAN_TOUCH_RE.search(sents_ht[0]) or STANCE_EDGE_RE.search(sents_ht[0]) or TSUNDERE_AKU_RE.search(sents_ht[0]) or NATURAL_STANCE_RE.search(sents_ht[0]) or PLAYFUL_TEASE_RE.search(sents_ht[0]) or STANCE_JUDGE_RE.search(sents_ht[0]) or VIVID_OPEN_RE.search(sents_ht[0]) or GROK_SPICE_OPEN_RE.search(sents_ht[0])):
+                    def _has_open_att(txt):
+                        return bool(HUMAN_TOUCH_RE.search(txt) or STANCE_EDGE_RE.search(txt) or TSUNDERE_AKU_RE.search(txt) or NATURAL_STANCE_RE.search(txt) or PLAYFUL_TEASE_RE.search(txt) or STANCE_JUDGE_RE.search(txt) or VIVID_OPEN_RE.search(txt) or GROK_SPICE_OPEN_RE.search(txt))
+                    _open_ok = _has_open_att(sents_ht[0]) or (speech_len(sents_ht[0]) <= 12 and _has_open_att(sents_ht[0] + " " + sents_ht[1]))
+                    if not _open_ok:
                         issues.append("首句没亮出态度或机灵劲（光写‘说实话’不算观点）：第一句直接甩判断、腹黑拆台画面或自然口语")
                 if USER_DISTRESS_RE.search(user_msg or "") and not pol["detail_req"]:
                     sents_em = [x.strip() for x in re.split(r"[。！？\n]", bare_for_sents) if x.strip()]
@@ -1156,6 +1163,13 @@ def find_issues(protected_text, mode="qa", max_chars=None, recent_lens=None, use
                     elif not _aux_has_you and not re.search(r"坏|损|逗|皮|乐|笑|哈", aux_bare_s) and len(aux_sents_n) >= 3:
                         issues.append("主人点名要小恶魔语气，辅对话一大段全在干讲没跟主人搭话：改成冲着他本人说的俏皮话或损友式提醒，边逗他边把原因讲清，别做性格科普")
 
+                _um_g = user_msg or ""
+                if not ADVICE_MED_EXEMPT_RE.search(_um_g) and not ADVICE_MED_EXEMPT_RE.search(aux_bare_s) and "换我" not in aux_bare_s and "咱" not in aux_bare_s:
+                    if not ("？" in aux_bare_s or "！" in aux_bare_s or "“" in aux_bare_s or ADVICE_SLANG_BUF_RE.search(aux_bare_s)):
+                        _sents_g = [x.strip() for x in re.split(r"[。！？\n]", aux_bare_s) if x.strip()]
+                        _nc_g = sum(1 for _sg in _sents_g if ADVICE_DENSITY_CMD_RE.search(_sg))
+                        if len(_sents_g) >= 2 and _nc_g >= 2 and (_nc_g / len(_sents_g)) >= 0.66:
+                            issues.append("辅对话连着几句都在给主人安排步骤、下指令，全段没反问也没互动，像辅导员在布置任务：先把准话揉进一句跟他抬杠的玩笑、脑洞画面或他自己的具体细节上，先有你自己的真情绪反应再顺手给答案，让他自己想接话")
                 if len(re.findall(r"[\u4e00-\u9fff]", aux_bare_s)) < 4:
                     issues.append("辅对话别只甩光秃链接或几个干巴数字，补一句像人话的提醒或理由")
                 if not main_aux_linked(ma_main_txt, ma_aux_txt, user_msg):
@@ -1282,7 +1296,7 @@ def recency_tip(eff, ok):
     elif eff == "chat":
         base = "这是闲聊：一两句话15～30字，像朋友微信随口回，带点对他本人的小反应，别讲道理列一二，也别腻歪。"
     else:
-        base = "问答两块：第一段主句块最多2句单句≤30带小恶魔坏笑或损一句判断甩结论（别拿核对过了/帮你查了记录开场），空一行后辅句块接着带损友互动感补原因不写说明书——别第一句逗完人后面变百科定义，2～4 句、单句≤48、总共≤200 说话字一段说完，只留主因和一两个最要紧提醒；没过 --final 绝不发、改字必重跑，链接不占说话字数。全篇禁“呀”和那个句尾卖萌尾音字，禁字幕才不是、宝贝心疼你、硬贴有我呢、瞎琢磨瞎折腾和连用省得你；小恶魔是爱捉弄损一句但不过分、心里护主人，不是老妈子唠叨也不是客服念说明书。还原事实先核实，别去 grep 正则词表找态度词，shell description 只写中性短词。"
+        base = "问答两块：第一段主句块最多2句单句≤30，直接把看到这话冒出来的真情绪、脑洞画面或带刺的好恶甩出来（小恶魔戏耍劲放开用，这么说话不犯规，不用装乖）；空一行后辅句块 2～4 句、单句≤48、总共≤200 说话字一段说完，接着把主人当成年人抬杠逗趣，Grok 式准话直接裹在玩笑或抬杠里给全，少连下命令多留个能接的话头，别写说明书式逐条安排；没过 --final 绝不发、改字必重跑，链接不占说话字数。全篇禁“呀”和那个句尾卖萌尾音字，禁字幕才不是、宝贝心疼你、硬贴有我呢、瞎琢磨瞎折腾和连用省得你；药盒与医生边界照守，用药安全急事收住戏讲准话。还原事实先核实，别去 grep 正则词表找态度词，shell description 只写中性核对词。"
     if ok:
         return base + " 现在只准把刚传进去且 ok=true 的原话发出去。"
     return base + " 没过 --final 绝不发，也不许切 format/steps 或加 --max-chars 绕。"
@@ -1469,7 +1483,7 @@ def main():
         save_meta(args.session, {"user_msg": "", "must_keep": [], "recent_heads": [], "last_shengde": False})
         print(json.dumps({
             "ok": True,
-            "version": "第三十三版",
+            "version": "第三十四版",
             "persona": PERSONA_CARD,
             "workflow": WORKFLOW_NOTE,
             "modes": {
