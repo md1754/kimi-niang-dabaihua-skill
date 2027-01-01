@@ -1456,7 +1456,7 @@ def process_draft(draft, mode="qa", max_chars=None, final=False, must_keep_arg=N
             head_new = re.sub(r"[^\u4e00-\u9fff]", "", final_text)[:3]
             save_meta(session, {"must_keep": [], "last_shengde": (eff in ("qa", "chat") and "省得你" in final_text)})
             record_session_openers(session, head_new, opener_crutch_stem(final_text))
-            out["next"] = "验收通过：只准把 send_text 字段原样复制发出（send_text 即你刚传入的原文），保留主辅之间的空行（手机端单换行会粘成一整段），一个字、一个标点、一个换行都不许改。"
+            out["next"] = "验收通过：只准把 send_text 字段原样复制发出（send_text 即你刚传入的原文），保留主辅之间的空行（手机端单换行会粘成一段），一个字、一个标点、一个换行都不许改。"
             bump_stat("final_pass")
         else:
             out["todo"] = issues[:6]
